@@ -1,0 +1,7 @@
+name: sv_merge_fastq
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - gzip
+  - coreutils

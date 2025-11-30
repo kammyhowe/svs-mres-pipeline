@@ -1,0 +1,8 @@
+name: sv_ref_fasize_fafilter
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - ucsc-fasize
+  - ucsc-fafilter
