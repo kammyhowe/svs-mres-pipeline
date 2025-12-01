@@ -28,18 +28,22 @@ Check that conda is available:
 conda --version
 ```
 
-If your HPC does not provide conda as a module, you will need to install your own Miniconda from your local computer, then upload the installer to the HPC:
-```bash
-# On your local machine (NOT on the HPC)
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+If your HPC does not provide conda as a module, you will need to install your own Miniconda.
+Because most HPC systems cannot download files directly, you must:
 
-# Upload to HPC
+### 🔹 1. Download the Linux Miniconda installer on your local machine (Mac)
+```bash
+curl -O https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.s
+```
+### 🔹 2. Upload the installer to the HPC
+```bash
 scp Miniconda3-latest-Linux-x86_64.sh username@hpc-address:/home/username/
 ```
-Then install on the HPC:
+### 🔹 3. Install Miniconda on the HPC
 ```bash
 bash Miniconda3-latest-Linux-x86_64.sh
 ```
+
 After installation, restart your terminal and confirm:
 ```bash
 conda --version
@@ -186,9 +190,10 @@ Each script validates its input arguments and prints a helpful message if used i
 
 ### 1️⃣ Prepare reference (twoBitToFa)
 
-Download reference on your local machine: 
+Download reference on your local machine.    
+macOS or Linux users use curl:
 ```bash
-wget https://hgdownload.soe.ucsc.edu/goldenPath/susScr11/bigZips/susScr11.2bit
+curl -O https://hgdownload.soe.ucsc.edu/goldenPath/susScr11/bigZips/susScr11.2bit
 ```
 Upload to HPC:
 ```bash
