@@ -2,7 +2,7 @@
 ### (for structural variant study)
 *A reproducible pipeline for structural variant detection in pigs using Oxford Nanopore long-read sequencing*
 
-This repository contains the full set of scripts used in my MRes project on detecting and characterising structural variants (SVs) in *Sus scrofa* using Oxford Nanopore long-read sequencing.  
+This repository is written for beginners in bioinformatics and contains the full set of scripts used in my MRes project on detecting and characterising structural variants (SVs) in *Sus scrofa* using Oxford Nanopore long-read sequencing.  
 
 The pipeline is organised as a series of Bash/SLURM scripts, each paired with its own **Conda environment YAML file**, ensuring full reproducibility even for beginners with no existing bioinformatics tools installed.
 
@@ -15,6 +15,7 @@ This workflow requires:
 - A working **Linux environment**  
 - A HPC scheduler (e.g., SLURM) if running on a cluster  
 - **Miniconda** or **Anaconda** installed for environment management  
+- Access to the pig reference genome `susScr11.2bit` (downloaded on a machine with internet)
 
 If you do not already have conda installed, you can install **Miniconda** using:
 
@@ -43,66 +44,112 @@ ___
 ```
 svs-mres-pipeline/
 ├─ README.md
-├─ envs/                    # One Conda environment YAML per pipeline step
-├─ scripts/                 # Clean, generic SLURM/Bash scripts
-│   ├─ 01_download_reference.sh
-│   ├─ 02_merge_fastq.slurm
-│   ├─ 02b_fasize_fafilter_ref.slurm
+├─ envs/
+│   ├─ ref_download.yaml
+│   ├─ ref_fasize_fafilter.yaml
+│   ├─ merge_fastq.yaml
+│   ├─ fastq_qc.yaml
+│   ├─ nextflow_cs_cleanup.yaml
+│   ├─ align_minimap2.yaml
+│   ├─ qc_coverage.yaml
+│   └─ sniffles2.yaml
+├─ scripts/
+│   ├─ 01_prepare_reference.sh          # run with bash
+│   ├─ 02_merge_fastq.slurm             # run with sbatch
+│   ├─ 02b_fasize_fafilter_ref.slurm    # run with sbatch
 │   ├─ 03_fastq_qc.py
-│   ├─ 03_fastq_qc.slurm
-│   ├─ 04_cs_cleanup_nextflow.slurm
-│   ├─ 05_align_minimap2.slurm
-│   ├─ 06_check_alignments.slurm
-│   └─ 07_sniffles2.slurm
-├─ data/example/            # Very small toy FASTQ/FASTA files
-├─ results/example_output/  # Output from demo test
-└─ tests/run_demo.sh        # Example pipeline run (for beginners)
+│   ├─ 03_fastq_qc.slurm                # run with sbatch
+│   ├─ 04_cs_cleanup_nextflow.slurm     # run with sbatch
+│   ├─ 05_align_minimap2.slurm          # run with sbatch
+│   ├─ 06_check_alignments.slurm        # run with sbatch
+│   ├─ 07_sniffles2.slurm               # run with sbatch
+│   └─ launch_pipeline.sh               # run with bash
+```
+### 📌 Important:
+Only SLURM job scripts (*.slurm) contain #SBATCH headers and are submitted with sbatch.
+Scripts ending in .sh are not SLURM jobs and must be run using bash.
+___
+
+# 📥 Cloning this repository on the HPC
+
+To use the pipeline on an HPC cluster, you must first clone the GitHub repository into your working directory. Most HPC systems do not provide GUI access, so you will use the terminal.
+
+### 1. Log in to the HPC
+
+Use SSH from your local machine:
+```bash
+ssh username@hpc-address
+```
+Replace username and hpc-address with your actual account details.
+
+### 2. Ensure Git is available on the HPC
+Check if Git is installed:
+```bash
+git --version
+```
+If Git is not available, your cluster may provide it as a module:
+```bash
+module load git
+```
+If neither works, contact your HPC admin — Git is usually available on all login nodes.
+
+### 3. Clone the repository
+Choose or create a working directory:
+```bash
+mkdir -p ~/projects
+cd ~/projects
+```
+
+Clone the repo:
+```bash
+git clone https://github.com/kammyhowe/svs-mres-pipeline.git
+```
+You should now see the new folder:
+```bash
+cd svs-mres-pipeline
+```
+
+### 4. Updating the repository later
+If you have already cloned it once and want to pull any updates:
+```bash
+git pull
+```
+If you edited files inside the repo and Git refuses to pull, you can reset or stash changes, but beginners should generally avoid editing inside the cloned repo unless they understand Git.
+
+### 5. If the HPC blocks HTTPS cloning
+Some secure clusters require SSH cloning instead.
+If HTTPS fails, use:
+```bash
+git clone git@github.com:kammyhowe/svs-mres-pipeline.git
+```
+You will need an SSH key installed on the HPC and added to GitHub.
+
+### 6. Recommended directory structure on HPC
+
+To stay organised, users should structure their HPC workspace like:
+
+```bash
+~/projects/svs-mres-pipeline/      # cloned repository
+~/projects/svs-mres-pipeline/data/ # input files (FASTQ, reference)
+~/projects/svs-mres-pipeline/results/
+~/projects/svs-mres-pipeline/logs/
 ```
 ___
 # 🧬 Conda environments
 
 Each major step uses its own environment to guarantee reproducibility.
 
-You must create the environments once, before running any pipeline scripts.
-
-Run these from the project root:
-
-### 1. Reference download:
+Create each environment once from the project root:
 ```bash
 conda env create -f envs/ref_download.yaml
-```
-### 2. Reference filtering (faSize & faFilter)
-```bash
 conda env create -f envs/ref_fasize_fafilter.yaml
-```
-### 3. FASTQ merging
-```bash
 conda env create -f envs/merge_fastq.yaml
-```
-### 4. FASTQ QC (read lengths & histogram)
-```bash
 conda env create -f envs/fastq_qc.yaml
-```
-### 5. DNA CS cleanup (Nextflow)
-```bash
 conda env create -f envs/nextflow_cs_cleanup.yaml
-```
-
-### 6. Alignment (minimap2 + samtools)
-```bash
 conda env create -f envs/align_minimap2.yaml
-```
-
-### 7. Alignment QC (flagstat / coverage / depth)
-```bash
 conda env create -f envs/qc_coverage.yaml
-```
-
-### 8. Sniffles2 SV calling
-```bash
 conda env create -f envs/sniffles2.yaml
 ```
-
 ___
 # 🟦 Activating an environment
 
@@ -120,13 +167,24 @@ ___
 Each script validates its input arguments and prints a helpful message if used incorrectly.
 
 
-### 1️⃣ Download & convert the susScr11 reference genome
+### 1️⃣ Prepare reference (twoBitToFa)
+
+Download reference on your local machine: 
 ```bash
-bash scripts/01_download_reference.sh reference/
+wget https://hgdownload.soe.ucsc.edu/goldenPath/susScr11/bigZips/susScr11.2bit
+```
+Upload to HPC:
+```bash
+scp susScr11.2bit username@hpc-address:/path/to/reference/
+```
+Convert .2bit to .fa on the HPC:
+```bash
+bash scripts/01_prepare_reference.sh /path/to/reference/susScr11.2bit reference/
 ```
 Produces:
-* reference/susScr11.2bit
 * reference/susScr11.fa
+
+#### 📌 Note: 01_prepare_reference.sh is a normal bash script. Do NOT run this with sbatch. 
 
 ### 2️⃣ Filter the reference (faSize + faFilter)
 ```bash
@@ -134,7 +192,7 @@ sbatch scripts/02b_fasize_fafilter_ref.slurm reference/susScr11.fa
 ```
 Produces:
 * susScr11_scaffold_sizes.txt 
-* Scr11_fafilter_4Mb.fa ← used for alignment
+* susScr11_fafilter_4Mb.fa ← used for alignment
 
 ### 3️⃣ Merge FASTQ files per sample
 ```bash
@@ -177,9 +235,9 @@ Produces:
 sbatch scripts/06_check_alignments.slurm bam_folder/
 ```
 Produces:
-* <sample>_flagstat.txt
-* <sample>_coverage.bedgraph
-* <sample>_average_coverage.txt
+* sample_flagstat.txt
+* sample_coverage.bedgraph
+* sample_average_coverage.txt
 
 ### 8️⃣ Sniffles2 SV calling
 ```bash
@@ -189,11 +247,92 @@ Produces:
 * sample_sniffles.vcf
 
 ___
+# 📡 Running the Pipeline Automatically (SLURM Launcher)
+For users running on an HPC with the SLURM scheduler, this repository includes a dependency-aware pipeline launcher that automatically submits all jobs in the correct order.
+This avoids running each step manually and ensures later steps only start once earlier steps have finished successfully.
+
+The launcher script is:
+```bash
+scripts/launch_pipeline.sh
+```
+#### 📌 Note: This is a bash script that internally submits SLURM jobs. Do NOT run sbatch launch_pipeline.sh. Run it with bash.
+
+It chains the following steps using SLURM job dependencies:
+
+1. Prepare the reference (01_prepare_reference.sh)
+2. Filter reference (faSize + faFilter)
+3. Merge FASTQs 
+4. FASTQ QC 
+5. DNA CS cleanup (Nextflow)
+6. Alignment with minimap2 
+7. Alignment QC 
+8. Sniffles2 SV calling
+
+### 📝 1. Configure the launcher
+Open the launcher script:
+```bash
+scripts/launch_pipeline.sh
+```
+At the top of the file you will see a CONFIG section like this:
+```bash
+# CONFIG: EDIT THIS PART
+
+TWO_BIT="/path/to/reference/susScr11.2bit"
+REF_DIR="/path/to/reference"
+FASTQ_DIR="/path/to/fastq_directory"
+CLEANED_DIR="/path/to/cleaned_fastq"
+ALIGN_BAM_DIR="/path/to/alignment_output"
+SNIFFLES_VCF_DIR="/path/to/sv_calls"
+```
+Edit these paths to match your directory structure on the HPC.
+
+Notes:
+
+* TWO_BIT must point to the uploaded susScr11.2bit file
+* FASTQ_DIR should contain your raw .fastq.gz files
+* CLEANED_DIR, ALIGN_BAM_DIR, and SNIFFLES_VCF_DIR will be created automatically if they do not already exist
+
+You only need to configure this once per sample.
+
+### ▶️ 2. Run the entire pipeline
+Once the config paths are updated, run:
+```bash
+bash scripts/launch_pipeline.sh
+```
+This will submit all jobs to the SLURM queue and print the job IDs:
+
+This prints SLURM job IDs and ensures:
+* QC runs after merge
+* Cleanup runs after merge
+* Alignment runs after ref filtering + cleanup
+* Sniffles and QC wait for alignment
+
+### 📊 3. Monitoring the pipeline
+You can check progress at any time:
+```bash
+squeue -u $USER
+```
+To cancel everything:
+```bash
+scancel -u $USER
+```
+
+### ❗ Important notes about SLURM dependencies
+The launcher uses:
+```bash
+sbatch --dependency=afterok:<jobid>
+```
+
+Which means *only run if the previous step succeeded.*
+
+* If a job fails, the dependent jobs will not run — this prevents corrupt or partial outputs.
+* All resource requests (--cpus-per-task, --mem, etc.) are defined inside the individual pipeline scripts.
+___
 # 📄 Citation
 
 If you use this pipeline, please cite:
 
-Howe, K. (2025). MRes Structural Variant Analysis Pipeline. University of Kent.
+Howe, K. (2025). *MRes Structural Variant Analysis Pipeline*. University of Kent.
 
 ___
 # 🙋 Support
