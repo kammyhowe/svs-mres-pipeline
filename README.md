@@ -17,27 +17,44 @@ This workflow requires:
 - **Miniconda** or **Anaconda** installed for environment management  
 - Access to the pig reference genome `susScr11.2bit` (downloaded on a machine with internet)
 
-If you do not already have conda installed, you can install **Miniconda** using:
 
+If your HPC already provides conda as a module (this is very common), load it using:
 ```bash
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
-bash Miniconda3-latest-Linux-x86_64.sh
+module load anaconda3    # or: module load miniconda3
 ```
-Restart your terminal and check conda is working:
+
+Check that conda is available:
 ```bash
 conda --version
 ```
-All scripts in this repository assume conda is installed in:
+
+If your HPC does not provide conda as a module, you will need to install your own Miniconda from your local computer, then upload the installer to the HPC:
+```bash
+# On your local machine (NOT on the HPC)
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+
+# Upload to HPC
+scp Miniconda3-latest-Linux-x86_64.sh username@hpc-address:/home/username/
+```
+Then install on the HPC:
+```bash
+bash Miniconda3-latest-Linux-x86_64.sh
+```
+After installation, restart your terminal and confirm:
+```bash
+conda --version
+```
+
+This pipeline assumes conda is installed in:
 ```bash
 ~/miniconda3
 ```
-If your installation is elsewhere (e.g. ~/anaconda3 or a module on your cluster),
-change this line inside each script:
-```
+
+If your installation differs (e.g. ~/anaconda3 or a module), update this line inside each script:
+```bash
 source ~/miniconda3/etc/profile.d/conda.sh
 ```
-Update it to match the correct path for your system.
-
+Replace with the correct path for your system.
 ___
 # 📁 Repository structure
 
