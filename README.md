@@ -54,7 +54,7 @@ This pipeline assumes conda is installed in:
 ~/miniconda3
 ```
 
-If your installation differs (e.g. ~/anaconda3 or a module), update this line inside each script:
+### If your installation differs (e.g. ~/anaconda3 or a module), update this line inside each script:
 ```bash
 source ~/miniconda3/etc/profile.d/conda.sh
 ```
